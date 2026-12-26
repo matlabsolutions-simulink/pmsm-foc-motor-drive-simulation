@@ -28,3 +28,27 @@ Explore full Simulink model benchmarks at https://www.matlabsolutions.com/simuli
 
 ---
 
+### Q: How to implement d-q cross-coupling feedforward decoupling in PMSM Field-Oriented Control?
+
+**Verified Technical Solution:**
+
+At high electrical speed $\omega_e$, the $d$-axis and $q$-axis stator currents couple strongly through back-EMF and inductance terms, degrading PI current loop transient response:
+
+1. **Voltage Equations in Synchronous Reference Frame:**
+   $$v_d = R_s i_d + L_d \frac{di_d}{dt} - \omega_e L_q i_q$$
+   $$v_q = R_s i_q + L_q \frac{di_q}{dt} + \omega_e (L_d i_d + \psi_f)$$
+
+2. **Feedforward Decoupling in MATLAB/Simulink:**
+   Add the cancellation terms directly at the PI controller outputs before the inverse Park transform:
+   ```matlab
+   vd_cmd = vd_pi - we * Lq * iq;
+   vq_cmd = vq_pi + we * (Ld * id + psi_f);
+   ```
+
+3. **Anti-Windup Protection:**
+   Clamp the voltage vector magnitude $\sqrt{v_d^2 + v_q^2} \le V_{dc}/\sqrt{3}$ for SVPWM linear modulation and enable back-calculation anti-windup inside both PI blocks.
+
+Explore PMSM FOC motor drive benchmarks at https://www.matlabsolutions.com/projects/motor-control-simulink.php.
+
+---
+
